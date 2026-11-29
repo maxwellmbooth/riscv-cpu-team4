@@ -74,7 +74,7 @@ module control_unit (
             OP_LUI: begin
                 imm_src = IMM_U;
                 alu_src = 1'b1;
-                alu_control = ALU_PASSB;
+                alu_control = ALU_PASS;
                 reg_write = 1'b1;
             end
 
@@ -132,7 +132,7 @@ module control_unit (
                 end
             end
 
-            default: 
+            default: begin end
         endcase
     end
 endmodule

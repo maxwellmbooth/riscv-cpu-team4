@@ -8,7 +8,8 @@ module control_unit (
     output logic reg_write,
     output logic mem_write,
     output logic [1:0] result_src,
-    output logic [1:0] pc_src
+    output logic [1:0] pc_src,
+    output logic alu_src_a
 );
 
     // Instruction opcodes
@@ -20,6 +21,7 @@ module control_unit (
     localparam logic [6:0] OP_LUI = 7'b0110111;
     localparam logic [6:0] OP_JAL = 7'b1101111;
     localparam logic [6:0] OP_JALR = 7'b1100111;
+    localparam logic [6:0] OP_AUIPC = 7'b0010111;
 
     // Immediate formats
     localparam logic [2:0] IMM_I = 3'd0;
@@ -54,6 +56,8 @@ module control_unit (
         mem_write = 1'b0;
         result_src = RESULT_ALU;
         pc_src = PC_PLUS_4;
+        alu_src_a = 1'b0;
+        
 
         case (ins_input[6:0])
             OP_ARITH: begin
@@ -92,6 +96,8 @@ module control_unit (
             end
 
             OP_LOAD: begin
+                
+
                 //LBU
                 if (ins_input[14:12] == 3'b100) begin
 
@@ -100,6 +106,8 @@ module control_unit (
                     reg_write = 1'b1;
                     result_src = RESULT_MEM;
                 end
+
+                if(ins_input[14:12] == 3'b)
             end
 
             OP_STORE: begin
@@ -132,7 +140,18 @@ module control_unit (
                 end
             end
 
+            OP_AUIPC: begin 
+                //AUIPC
+                imm_src = IMM_U;
+                alu_src = 1'b1;
+                alu_src_a = 1'b1;
+            end
+
+
             default: begin end
         endcase
     end
 endmodule
+
+// assign src_a = alu_src_a ? pc : rd1;
+// assign src_b = alu_src   ? imm_ext : rd2;

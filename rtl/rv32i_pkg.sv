@@ -5,6 +5,6 @@ package rv32i_pkg;
     localparam int INSTR_BYTES = INSTR_WIDTH / 8;
 
     localparam int IMEM_SIZE = 2**12;
-    localparam logic [XLEN-1:0] IMEM_BASE_ADDR = 32'hBFC00000;
-    localparam logic [XLEN-1:0] IMEM_MAX_ADDR = IMEM_BASE_ADDR + IMEM_SIZE - 1;
+    localparam logic [XLEN-1:0] IMEM_BASE_ADDR = XLEN'(hBFC00000);
+    localparam logic [XLEN-1:0] IMEM_MAX_ADDR = IMEM_BASE_ADDR + IMEM_SIZE - XLEN'(1);
 endpackage

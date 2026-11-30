@@ -3,4 +3,6 @@
 
 obj_dir/
 *.vcd
+
 tb/test_out/
+program.hex

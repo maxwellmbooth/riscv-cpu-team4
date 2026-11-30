@@ -5,19 +5,21 @@ module instr_mem
     output  logic   [INSTR_WIDTH-1:0]   instr
 );
 
-localparam int IMEM_ARRAY_SIZE = IMEM_SIZE / INSTR_BYTES;
-logic [INSTR_WIDTH-1:0] imem_array [IMEM_ARRAY_SIZE-1:0];
-
-localparam int IMEM_INDEX_WIDTH = $clog2(IMEM_ARRAY_SIZE);
-logic [IMEM_INDEX_WIDTH-1:0] pc_word;
+localparam int IMEM_INDEX_WIDTH = $clog2(IMEM_SIZE);
+logic [IMEM_INDEX_WIDTH-1:0] pc_byte;
+logic [7:0] imem_array [IMEM_SIZE-1:0];
 
 initial 
     //populate instruction memory with the
     //instructions in program.hex
     $readmemh("program.hex", imem_array);
 
-//word_addressing
-assign pc_word = IMEM_INDEX_WIDTH'((pc - IMEM_BASE_ADDR) / INSTR_BYTES);
-assign instr = imem_array[pc_word];
+//byte addressing to access 32-bit instruction
+always_comb begin
+    pc_byte = IMEM_INDEX_WIDTH'(pc - IMEM_BASE_ADDR);
+    for (int i = 0; i < INSTR_BYTES; ++i) begin 
+        instr[i*8 +: 8] = imem_array[pc_byte + IMEM_INDEX_WIDTH'(i)];
+    end
+end
 
 endmodule

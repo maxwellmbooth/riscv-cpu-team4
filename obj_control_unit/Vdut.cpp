@@ -18,6 +18,8 @@ Vdut::Vdut(VerilatedContext* _vcontextp__, const char* _vcname__)
     , mem_write{vlSymsp->TOP.mem_write}
     , result_src{vlSymsp->TOP.result_src}
     , pc_src{vlSymsp->TOP.pc_src}
+    , alu_src_a{vlSymsp->TOP.alu_src_a}
+    , load_ext{vlSymsp->TOP.load_ext}
     , ins_input{vlSymsp->TOP.ins_input}
     , rootp{&(vlSymsp->TOP)}
 {

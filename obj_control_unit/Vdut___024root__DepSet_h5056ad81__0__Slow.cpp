@@ -42,4 +42,6 @@ VL_ATTR_COLD void Vdut___024root___ctor_var_reset(Vdut___024root* vlSelf) {
     vlSelf->mem_write = VL_RAND_RESET_I(1);
     vlSelf->result_src = VL_RAND_RESET_I(2);
     vlSelf->pc_src = VL_RAND_RESET_I(2);
+    vlSelf->alu_src_a = VL_RAND_RESET_I(1);
+    vlSelf->load_ext = VL_RAND_RESET_I(3);
 }

@@ -21,6 +21,8 @@ class Vdut___024root final : public VerilatedModule {
     VL_OUT8(mem_write,0,0);
     VL_OUT8(result_src,1,0);
     VL_OUT8(pc_src,1,0);
+    VL_OUT8(alu_src_a,0,0);
+    VL_OUT8(load_ext,2,0);
     VL_IN(ins_input,31,0);
 
     // INTERNAL VARIABLES

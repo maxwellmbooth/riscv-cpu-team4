@@ -16,6 +16,9 @@ VL_INLINE_OPT void Vdut___024root___combo__TOP__0(Vdut___024root* vlSelf) {
     vlSelf->alu_control = 0U;
     vlSelf->reg_write = 0U;
     vlSelf->mem_write = 0U;
+    vlSelf->result_src = 0U;
+    vlSelf->alu_src_a = 0U;
+    vlSelf->load_ext = 2U;
     if ((1U & (~ (vlSelf->ins_input >> 6U)))) {
         if ((0x20U & vlSelf->ins_input)) {
             if ((1U & (~ (vlSelf->ins_input >> 4U)))) {
@@ -34,8 +37,52 @@ VL_INLINE_OPT void Vdut___024root___combo__TOP__0(Vdut___024root* vlSelf) {
                 }
             }
         }
+        if ((1U & (~ (vlSelf->ins_input >> 5U)))) {
+            if ((0x10U & vlSelf->ins_input)) {
+                if ((1U & (~ (vlSelf->ins_input >> 3U)))) {
+                    if ((4U & vlSelf->ins_input)) {
+                        if ((2U & vlSelf->ins_input)) {
+                            if ((1U & vlSelf->ins_input)) {
+                                vlSelf->alu_src_a = 1U;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((1U & (~ (vlSelf->ins_input >> 4U)))) {
+                if ((1U & (~ (vlSelf->ins_input >> 3U)))) {
+                    if ((1U & (~ (vlSelf->ins_input 
+                                  >> 2U)))) {
+                        if ((2U & vlSelf->ins_input)) {
+                            if ((1U & vlSelf->ins_input)) {
+                                if ((0x4000U & vlSelf->ins_input)) {
+                                    if ((1U & (~ (vlSelf->ins_input 
+                                                  >> 0xdU)))) {
+                                        vlSelf->load_ext 
+                                            = ((0x1000U 
+                                                & vlSelf->ins_input)
+                                                ? 5U
+                                                : 4U);
+                                    }
+                                } else if ((0x2000U 
+                                            & vlSelf->ins_input)) {
+                                    if ((1U & (~ (vlSelf->ins_input 
+                                                  >> 0xcU)))) {
+                                        vlSelf->load_ext = 2U;
+                                    }
+                                } else {
+                                    vlSelf->load_ext 
+                                        = ((0x1000U 
+                                            & vlSelf->ins_input)
+                                            ? 1U : 0U);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
-    vlSelf->result_src = 0U;
     vlSelf->pc_src = 0U;
     if ((0x40U & vlSelf->ins_input)) {
         if ((0x20U & vlSelf->ins_input)) {
@@ -137,13 +184,27 @@ VL_INLINE_OPT void Vdut___024root___combo__TOP__0(Vdut___024root* vlSelf) {
             }
         } else if ((0x10U & vlSelf->ins_input)) {
             if ((1U & (~ (vlSelf->ins_input >> 3U)))) {
+                if ((4U & vlSelf->ins_input)) {
+                    if ((2U & vlSelf->ins_input)) {
+                        if ((1U & vlSelf->ins_input)) {
+                            vlSelf->imm_src = 3U;
+                            vlSelf->alu_src = 1U;
+                        }
+                    }
+                } else if ((2U & vlSelf->ins_input)) {
+                    if ((1U & vlSelf->ins_input)) {
+                        if ((0U == (7U & (vlSelf->ins_input 
+                                          >> 0xcU)))) {
+                            vlSelf->imm_src = 0U;
+                            vlSelf->alu_src = 1U;
+                        }
+                    }
+                }
                 if ((1U & (~ (vlSelf->ins_input >> 2U)))) {
                     if ((2U & vlSelf->ins_input)) {
                         if ((1U & vlSelf->ins_input)) {
                             if ((0U == (7U & (vlSelf->ins_input 
                                               >> 0xcU)))) {
-                                vlSelf->imm_src = 0U;
-                                vlSelf->alu_src = 1U;
                                 vlSelf->reg_write = 1U;
                             }
                         }
@@ -154,8 +215,21 @@ VL_INLINE_OPT void Vdut___024root___combo__TOP__0(Vdut___024root* vlSelf) {
             if ((1U & (~ (vlSelf->ins_input >> 2U)))) {
                 if ((2U & vlSelf->ins_input)) {
                     if ((1U & vlSelf->ins_input)) {
-                        if ((4U == (7U & (vlSelf->ins_input 
+                        if ((0x4000U & vlSelf->ins_input)) {
+                            if ((1U & (~ (vlSelf->ins_input 
+                                          >> 0xdU)))) {
+                                vlSelf->imm_src = 0U;
+                                vlSelf->alu_src = 1U;
+                                vlSelf->reg_write = 1U;
+                            }
+                        } else if ((0x2000U & vlSelf->ins_input)) {
+                            if ((1U & (~ (vlSelf->ins_input 
                                           >> 0xcU)))) {
+                                vlSelf->imm_src = 0U;
+                                vlSelf->alu_src = 1U;
+                                vlSelf->reg_write = 1U;
+                            }
+                        } else {
                             vlSelf->imm_src = 0U;
                             vlSelf->alu_src = 1U;
                             vlSelf->reg_write = 1U;
@@ -171,8 +245,18 @@ VL_INLINE_OPT void Vdut___024root___combo__TOP__0(Vdut___024root* vlSelf) {
                                   >> 2U)))) {
                         if ((2U & vlSelf->ins_input)) {
                             if ((1U & vlSelf->ins_input)) {
-                                if ((4U == (7U & (vlSelf->ins_input 
+                                if ((0x4000U & vlSelf->ins_input)) {
+                                    if ((1U & (~ (vlSelf->ins_input 
+                                                  >> 0xdU)))) {
+                                        vlSelf->result_src = 1U;
+                                    }
+                                } else if ((0x2000U 
+                                            & vlSelf->ins_input)) {
+                                    if ((1U & (~ (vlSelf->ins_input 
                                                   >> 0xcU)))) {
+                                        vlSelf->result_src = 1U;
+                                    }
+                                } else {
                                     vlSelf->result_src = 1U;
                                 }
                             }

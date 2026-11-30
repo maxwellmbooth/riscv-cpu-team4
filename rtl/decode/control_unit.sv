@@ -9,7 +9,8 @@ module control_unit (
     output logic mem_write,
     output logic [1:0] result_src,
     output logic [1:0] pc_src,
-    output logic alu_src_a
+    output logic alu_src_a,
+    output logic [2:0] load_ext
 );
 
     // Instruction opcodes
@@ -46,6 +47,14 @@ module control_unit (
     localparam logic [1:0] PC_TARGET = 2'd1;
     localparam logic [1:0] PC_REG = 2'd2;
 
+    //Load byte selection 
+    localparam logic [2:0] LB = 3'b000;
+    localparam logic [2:0] LH = 3'b001;
+    localparam logic [2:0] LW = 3'b010;
+    localparam logic [2:0] LBU = 3'b100;
+    localparam logic [2:0] LHU = 3'b101;
+
+
     always_comb begin
 
         // Default control signals
@@ -57,6 +66,7 @@ module control_unit (
         result_src = RESULT_ALU;
         pc_src = PC_PLUS_4;
         alu_src_a = 1'b0;
+        load_ext = LW;
         
 
         case (ins_input[6:0])
@@ -96,18 +106,56 @@ module control_unit (
             end
 
             OP_LOAD: begin
-                
+                case (ins_input[14:12])
 
-                //LBU
-                if (ins_input[14:12] == 3'b100) begin
+                    // LB
+                    3'b000: begin
+                        imm_src    = IMM_I;
+                        alu_src    = 1'b1;
+                        reg_write  = 1'b1;
+                        result_src = RESULT_MEM;
+                        load_ext  = LB;
+                    end
+                    // LH
+                    3'b001: begin
+                        imm_src    = IMM_I;
+                        alu_src    = 1'b1;
+                        reg_write  = 1'b1;
+                        result_src = RESULT_MEM;
+                        load_ext  = LH;
+                    end
 
-                    imm_src = IMM_I;
-                    alu_src = 1'b1;
-                    reg_write = 1'b1;
-                    result_src = RESULT_MEM;
-                end
+                    // LW
+                    3'b010: begin
+                        imm_src    = IMM_I;
+                        alu_src    = 1'b1;
+                        reg_write  = 1'b1;
+                        result_src = RESULT_MEM;
+                        load_ext  = LW;
+                    end
 
-                if(ins_input[14:12] == 3'b)
+                    // LBU
+                    3'b100: begin
+                        imm_src    = IMM_I;
+                        alu_src    = 1'b1;
+                        reg_write  = 1'b1;
+                        result_src = RESULT_MEM;
+                        load_ext  = LBU;
+                    end
+
+                    // LHU
+                    3'b101: begin
+                        imm_src    = IMM_I;
+                        alu_src    = 1'b1;
+                        reg_write  = 1'b1;
+                        result_src = RESULT_MEM;
+                        load_ext  = LHU;
+                    end
+
+                    default: begin
+                    end
+
+                endcase
             end
 
             OP_STORE: begin

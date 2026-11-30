@@ -35,7 +35,6 @@ VM_PREFIX = Vdut
 VM_MODPREFIX = Vdut
 # User CFLAGS (from -CFLAGS on Verilator command line)
 VM_USER_CFLAGS = \
-	-std=c++17 -pthread \
 
 # User LDLIBS (from -LDFLAGS on Verilator command line)
 VM_USER_LDLIBS = \
@@ -47,7 +46,7 @@ VM_USER_CLASSES = \
 
 # User .cpp directories (from .cpp's on Verilator command line)
 VM_USER_DIR = \
-	/home/maxpk/riscv-cpu-team4/tb/unit/decode \
+	tb/unit/decode \
 
 
 ### Default rules...
@@ -59,7 +58,7 @@ include $(VERILATOR_ROOT)/include/verilated.mk
 ### Executable rules... (from --exe)
 VPATH += $(VM_USER_DIR)
 
-control_unit_tb.o: /home/maxpk/riscv-cpu-team4/tb/unit/decode/control_unit_tb.cpp
+control_unit_tb.o: tb/unit/decode/control_unit_tb.cpp
 	$(OBJCACHE) $(CXX) $(CXXFLAGS) $(CPPFLAGS) $(OPT_FAST) -c -o $@ $<
 
 ### Link rules... (from --exe)

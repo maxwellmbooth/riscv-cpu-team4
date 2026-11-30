@@ -28,12 +28,13 @@ protected:
     }
 
     void check(std::uint8_t imm_src,
-               std::uint8_t alu_src,
-               std::uint8_t alu_control,
-               std::uint8_t reg_write,
-               std::uint8_t mem_write,
-               std::uint8_t result_src,
-               std::uint8_t pc_src)
+            std::uint8_t alu_src,
+            std::uint8_t alu_control,
+            std::uint8_t reg_write,
+            std::uint8_t mem_write,
+            std::uint8_t result_src,
+            std::uint8_t pc_src, 
+            std::uint8_t load_ext = 2)
     {
         EXPECT_EQ(dut.imm_src, imm_src);
         EXPECT_EQ(dut.alu_src, alu_src);
@@ -42,6 +43,7 @@ protected:
         EXPECT_EQ(dut.mem_write, mem_write);
         EXPECT_EQ(dut.result_src, result_src);
         EXPECT_EQ(dut.pc_src, pc_src);
+        EXPECT_EQ(dut.load_ext, load_ext);
     }
 };
 
@@ -75,10 +77,34 @@ TEST_F(TestControlUnit, BNETest)
     check(2, 0, 1, 0, 0, 0, 0);
 }
 
+TEST_F(TestControlUnit, LBTest)
+{
+    decode(0x00408283u); // lb x5, 4(x1)
+    check(0, 1, 0, 1, 0, 1, 0, 0b000);
+}
+
+TEST_F(TestControlUnit, LHTest)
+{
+    decode(0x00409283u); // lh x5, 4(x1)
+    check(0, 1, 0, 1, 0, 1, 0, 0b001);
+}
+
+TEST_F(TestControlUnit, LWTest)
+{
+    decode(0x0040a283u); // lw x5, 4(x1)
+    check(0, 1, 0, 1, 0, 1, 0, 0b010);
+}
+
 TEST_F(TestControlUnit, LBUTest)
 {
-    decode(0x0040c283u);  // lbu x5, 4(x1)
-    check(0, 1, 0, 1, 0, 1, 0);
+    decode(0x0040c283u); // lbu x5, 4(x1)
+    check(0, 1, 0, 1, 0, 1, 0, 0b100);
+}
+
+TEST_F(TestControlUnit, LHUTest)
+{
+    decode(0x0040d283u); // lhu x5, 4(x1)
+    check(0, 1, 0, 1, 0, 1, 0, 0b101);
 }
 
 TEST_F(TestControlUnit, SBTest)

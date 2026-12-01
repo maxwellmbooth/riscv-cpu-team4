@@ -1,6 +1,9 @@
 # Sigasi
 .sigasi/generated
 
+obj_*/
 obj_dir/
 *.vcd
+
 tb/test_out/
+program.hex

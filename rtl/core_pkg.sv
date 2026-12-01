@@ -1,6 +1,11 @@
 package core_pkg;
     import riscv_pkg::*;
 
+    // Instruction memory configuration
+    localparam int IMEM_SIZE = 2**12;
+    localparam logic [XLEN-1:0] IMEM_BASE_ADDR = XLEN'('hBFC00000);
+    localparam logic [XLEN-1:0] IMEM_MAX_ADDR = IMEM_BASE_ADDR + IMEM_SIZE - XLEN'(1);
+
     // ENUMS
     // ALU A mux options
     typedef enum logic {

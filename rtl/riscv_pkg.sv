@@ -1,6 +1,8 @@
 package riscv_pkg;
     // PARAMETERS
     localparam int XLEN = 32;
+    localparam int INSTR_WIDTH = 32;
+    localparam int INSTR_BYTES = INSTR_WIDTH / 8;
     localparam logic [XLEN-1:0] PC_RESET = '0;
 
     // ENUMS

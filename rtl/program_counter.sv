@@ -1,12 +1,13 @@
 module program_counter 
-    import rv32i_pkg::*;
+    import riscv_pkg::*;
+    import core_pkg::*;
 (
     input   logic               clk,
     input   logic               rst,
     input   logic   [XLEN-1:0]  pc_next,
     input   logic               pc_next_valid,
     output  logic   [XLEN-1:0]  pc,
-    output                      pc_valid
+    output  logic               pc_valid
 );
 
 always_ff @(posedge clk, posedge rst) begin

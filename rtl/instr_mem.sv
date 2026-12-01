@@ -1,5 +1,6 @@
 module instr_mem 
-    import rv32i_pkg::*;
+    import core_pkg::*;
+    import riscv_pkg::*;
 (
     input   logic   [XLEN-1:0]          pc,
     output  logic   [INSTR_WIDTH-1:0]   instr

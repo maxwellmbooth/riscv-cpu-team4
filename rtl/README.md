@@ -7,8 +7,8 @@
 
 ### Modules
 
-- `decode/control_unit.sv` - Decodes instructions and generates control signals.
-- `decode/imm_extend.sv` - Extracts and extends immediates to 32 bits.
+- `control_unit.sv` - Decodes instructions and generates control signals.
+- `imm_extend.sv` - Extracts and extends immediates to 32 bits.
 
 Both modules use combinational logic and do not require a clock or reset.
 
@@ -141,7 +141,7 @@ verilator --cc --exe --build \
     --Mdir obj_control_unit \
     -CFLAGS "-std=c++17 -pthread" \
     -LDFLAGS "-lgtest -pthread" \
-    rtl/decode/control_unit.sv \
+    rtl/control_unit.sv \
     "$PWD/tb/unit/decode/control_unit_tb.cpp"
 
 ./obj_control_unit/Vdut

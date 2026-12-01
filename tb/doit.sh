@@ -41,8 +41,8 @@ for file in "${files[@]}"; do
     # Translate Verilog -> C++ including testbench
     verilator   -Wall -Wno-fatal --trace \
             -cc \
-            ${RTL_FOLDER}/riscv_pkg.sv \
-            ${RTL_FOLDER}/core_pkg.sv \
+            ${RTL_FOLDER}/pkg/riscv_pkg.sv \
+            ${RTL_FOLDER}/pkg/core_pkg.sv \
             ${RTL_FOLDER}/${name}.sv \
             --top-module ${name} \
             --exe ${file} \

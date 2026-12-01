@@ -1,7 +1,7 @@
 # rtl
 
-| file | author |
-| --- | --- |
+| File | Author |
+|---|---|
 
 ## Instruction Decode
 
@@ -9,140 +9,130 @@
 
 - `control_unit.sv` - Decodes instructions and generates control signals.
 - `imm_extend.sv` - Extracts and extends immediates to 32 bits.
+- `riscv_pkg.sv` - Defines instruction opcodes, immediate formats, ALU operations, branch operations and memory operations.
+- `core_pkg.sv` - Defines datapath selection signals, memory configuration and PC redirection.
 
-Both modules use combinational logic and do not require a clock or reset.
+Both the control unit and immediate extender use combinational logic and do not require a clock or reset.
 
 ### Supported Instructions
 
 | Instruction | Opcode | Funct3 | Funct7 |
 |---|---|---|---|
-| ADD  | 0110011 | 000 | 0000000 |
+| ADD | 0110011 | 000 | 0000000 |
 | ADDI | 0010011 | 000 | - |
-| LUI  | 0110111 | -   | - |
-| BNE  | 1100011 | 001 | - |
-| LBU  | 0000011 | 100 | - |
-| SB   | 0100011 | 000 | - |
-| JAL  | 1101111 | -   | - |
+| LUI | 0110111 | - | - |
+| AUIPC | 0010111 | - | - |
+| BNE | 1100011 | 001 | - |
+| LB | 0000011 | 000 | - |
+| LH | 0000011 | 001 | - |
+| LW | 0000011 | 010 | - |
+| LBU | 0000011 | 100 | - |
+| LHU | 0000011 | 101 | - |
+| SB | 0100011 | 000 | - |
+| JAL | 1101111 | - | - |
 | JALR | 1100111 | 000 | - |
 
-These instructions cover the minimum instruction set required
-for the reference program and verification tests.
+These instructions cover the minimum instruction set required for the reference program and verification tests, with additional load instructions and AUIPC implemented for future extensions.
 
 ### Control Signals
 
 | Signal | Width | Description |
 |---|---|---|
-| imm_src | 3 | Immediate format selection |
-| alu_src | 1 | Second ALU operand selection |
-| alu_control | 3 | ALU operation selection |
-| reg_write | 1 | Register file write enable |
-| mem_write | 1 | Data memory write enable |
-| result_src | 2 | Register write-back selection |
-| pc_src | 2 | Next PC selection |
-| zero | 1 | Zero flag input from ALU |
+| `imm_src` | 3 | Immediate format selection |
+| `alu_src_a` | 1 | First ALU operand selection |
+| `alu_src` | 2 | Second ALU operand selection |
+| `alu_control` | 4 | ALU operation selection |
+| `reg_write` | 1 | Register write enable |
+| `mem_write` | 1 | Data memory write enable |
+| `result_src` | 2 | Register writeback selection |
+| `branch_op` | 4 | Branch or jump operation selection |
+| `load_ext` | 3 | Load format and extension selection |
+| `store_op` | 2 | Store format selection |
+
+Control signals use enumerated types defined in `riscv_pkg.sv` and `core_pkg.sv`.
 
 ### imm_src
 
-| Binary | Decimal | Immediate Type |
-|---|---|---|
-| 000 | 0 | I-type |
-| 001 | 1 | S-type |
-| 010 | 2 | B-type |
-| 011 | 3 | U-type |
-| 100 | 4 | J-type |
-| 111 | 7 | Immediate not required |
+| Binary | Decimal | Identifier | Immediate Type |
+|---|---|---|---|
+| 000 | 0 | IMM_I | I-type |
+| 001 | 1 | IMM_S | S-type |
+| 010 | 2 | IMM_B | B-type |
+| 011 | 3 | IMM_U | U-type |
+| 100 | 4 | IMM_J | J-type |
+| 111 | 7 | IMM_NONE | Immediate not required |
+
+I-type, S-type, B-type and J-type immediates are sign-extended to 32 bits.
+
+U-type immediates occupy the upper 20 bits, with the lower 12 bits cleared.
+
+IMM_NONE and unsupported immediate selections return zero.
+
+### alu_src_a
+
+| Binary | Decimal | Identifier | ALU Operand A |
+|---|---|---|---|
+| 0 | 0 | ALU_A_SEL_RS1 | RS1 data |
+| 1 | 1 | ALU_A_SEL_PC | Current PC |
+
+The PC is selected for JAL and AUIPC, allowing the ALU to calculate PC-relative addresses.
 
 ### alu_src
 
-| Value | ALU Operand B |
-|---|---|
-| 0 | RD2 |
-| 1 | ImmExt |
+| Binary | Decimal | Identifier | ALU Operand B |
+|---|---|---|---|
+| 00 | 0 | ALU_B_SEL_RS2 | RS2 data |
+| 01 | 1 | ALU_B_SEL_IMM | Extended immediate |
+
+The immediate is selected for immediate arithmetic, memory addressing and jump target calculations.
 
 ### alu_control
 
-| Binary | Decimal | Operation |
+| Binary | Decimal | Identifier | Operation |
+|---|---|---|---|
+| 0000 | 0 | ALU_INVALID | Output zero |
+| 0001 | 1 | ALU_ADD | Addition |
+| 0010 | 2 | ALU_SUB | Subtraction |
+| 0011 | 3 | ALU_SLT | Signed less than |
+| 0100 | 4 | ALU_SLTU | Unsigned less than |
+| 0101 | 5 | ALU_SLL | Logical left shift |
+| 0110 | 6 | ALU_SRL | Logical right shift |
+| 0111 | 7 | ALU_SRA | Arithmetic right shift |
+| 1000 | 8 | ALU_OR | Bitwise OR |
+| 1001 | 9 | ALU_XOR | Bitwise XOR |
+| 1010 | 10 | ALU_AND | Bitwise AND |
+
+All operations are implemented within the ALU. ADD and SUB are currently selected by the control unit.
+
+LUI no longer requires a PASS B operation, as the extended immediate can be selected directly by the writeback multiplexer.
+
+### ALU Comparison Signals
+
+| Signal | Width | Description |
 |---|---|---|
-| 000 | 0 | ADD |
-| 001 | 1 | SUB |
-| 111 | 7 | PASS B |
+| `eq_o` | 1 | Both operands are equal |
+| `lt_o` | 1 | Operand A is less than operand B using signed comparison |
+| `ltu_o` | 1 | Operand A is less than operand B using unsigned comparison |
 
-PASS B outputs the second ALU operand without modification.
-This is required for LUI.
+Comparison signals are generated independently of the selected ALU operation.
 
-The ALU must also provide a zero flag, which is high when
-the ALU result is zero.
+These signals are passed directly to the branch unit rather than returned to the control unit.
 
-### result_src
+### reg_write
 
-| Binary | Decimal | Write-back Value |
-|---|---|---|
-| 00 | 0 | ALUResult |
-| 01 | 1 | ReadData |
-| 10 | 2 | PC + 4 |
+| Value | Operation |
+|---|---|
+| 0 | Register write disabled |
+| 1 | Register write enabled |
 
-### pc_src
+The final register write enable is generated in `top.sv`:
 
-| Binary | Decimal | Next PC |
-|---|---|---|
-| 00 | 0 | PC + 4 |
-| 01 | 1 | PC + ImmExt |
-| 10 | 2 | ALUResult with bit 0 cleared |
-
-For BNE, the branch is taken when the zero flag is low.
-
-### Control Signal Truth Table
-
-All signal values below are in decimal.
-
-| Instruction | imm_src | alu_src | alu_control | reg_write | mem_write | result_src | pc_src |
-|---|---|---|---|---|---|---|---|
-| ADD           | 7 | 0 | 0 | 1 | 0 | 0 | 0 |
-| ADDI          | 0 | 1 | 0 | 1 | 0 | 0 | 0 |
-| LUI           | 3 | 1 | 7 | 1 | 0 | 0 | 0 |
-| BNE taken     | 2 | 0 | 1 | 0 | 0 | 0 | 1 |
-| BNE not taken | 2 | 0 | 1 | 0 | 0 | 0 | 0 |
-| LBU           | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
-| SB            | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
-| JAL           | 4 | 0 | 0 | 1 | 0 | 2 | 1 |
-| JALR          | 0 | 1 | 0 | 1 | 0 | 2 | 2 |
-| Default       | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-
-### Datapath Requirements
-
-- The ALU must support ADD, SUB and PASS B.
-- The ALU must output a zero flag for branch instructions.
-- The PC and result multiplexers require three inputs.
-- The register file must prevent writes to x0.
-- Data memory must support byte writes and unsigned byte reads.
-- The least significant bit of the JALR target must be cleared.
-
-### Unit Testing
-
-Unit tests are located in `tb/unit/decode/`:
-
-- `imm_extend_tb.cpp`
-- `control_unit_tb.cpp`
-
-Tests use Verilator and Google Test.
-
-The control unit testbench covers all eight supported instructions,
-both BNE outcomes, unsupported instructions and control signal
-transitions between instructions.
-
-#### Running the Control Unit Tests
-
-From the repository root:
-
-```bash
-verilator --cc --exe --build \
-    --top-module control_unit \
-    --prefix Vdut \
-    --Mdir obj_control_unit \
-    -CFLAGS "-std=c++17 -pthread" \
-    -LDFLAGS "-lgtest -pthread" \
-    rtl/control_unit.sv \
-    "$PWD/tb/unit/decode/control_unit_tb.cpp"
-
-./obj_control_unit/Vdut
+```systemverilog
+assign rd_we = reg_write && instr_valid;
 ```
+
+This prevents invalid instructions from writing to the register file.
+
+Reset is handled internally by the register file and takes priority over register writes.
+
+The register file also prevents writes to x

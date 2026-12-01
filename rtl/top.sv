@@ -90,7 +90,7 @@ module top
     assign rs2_addr = instruction[24:20];
     assign rd_addr  = instruction[11:7];
 
-    assign rd_we = reg_write && instr_valid && !rst;
+    assign rd_we = reg_write && instr_valid;
 
     regfile regfile_inst (
         .clk_i(clk),

@@ -20,15 +20,15 @@ package riscv_pkg;
     } opcode_t;
     
     // Instruction types
-    typedef enum logic[2:0] {
-        INSTR_R_TYPE,
-        INSTR_I_TYPE,
-        INSTR_S_TYPE,
-        INSTR_B_TYPE,
-        INSTR_U_TYPE,
-        INSTR_J_TYPE,
-        INSTR_OTHER
-    } instr_type_t;
+    // Immediate formats
+    typedef enum logic [2:0] {
+        IMM_I = 3'd0,
+        IMM_S = 3'd1,
+        IMM_B = 3'd2,
+        IMM_U = 3'd3,
+        IMM_J = 3'd4,
+        IMM_NONE = 3'd7
+    } imm_src_t;
     
     // ALU operations
     typedef enum logic[3:0] {

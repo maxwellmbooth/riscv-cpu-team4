@@ -58,7 +58,9 @@ TEST_F(TestImmExtend, JTypeTest)
 
 TEST_F(TestImmExtend, DefaultTest)
 {
-    EXPECT_EQ(extend(7, 0xff830293u), 0xfffffff8u);  // I-type fallback
+    EXPECT_EQ(extend(7, 0xff830293u), 0x00000000u); // IMM_NONE
+    EXPECT_EQ(extend(5, 0xff830293u), 0x00000000u); // Invalid
+    EXPECT_EQ(extend(6, 0xff830293u), 0x00000000u); // Invalid
 }
 
 int main(int argc, char **argv)

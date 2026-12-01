@@ -6,10 +6,12 @@ module regfile
     input logic [XLEN-1:0] rd_data_i,
     input logic rd_we_i,
     
-    output logic [XLEN-1:0] rs1_data_o, rs2_data_o
+    output logic [XLEN-1:0] rs1_data_o, rs2_data_o,
+    output logic [XLEN-1:0] a0_o
 );
     
     logic [XLEN-1:0] regs [0:31];
+    assign a0_o = regs[10];
     
     always_comb begin
         if (rs1_addr_i == '0) begin

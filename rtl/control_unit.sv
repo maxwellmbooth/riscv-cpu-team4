@@ -12,6 +12,7 @@ module control_unit
     output alu_b_sel_t alu_src,
     output load_op_t load_ext,
     output branch_op_t branch_op
+    output store_op_t store_op,
 );
     always_comb begin
         // Default control signals
@@ -24,6 +25,7 @@ module control_unit
         alu_src_a = ALU_A_SEL_RS1;
         load_ext = LOAD_INVALID;
         branch_op = BRANCH_INVALID;
+        store_op = STORE_INVALID;
 
 
         case (ins_input[6:0])
@@ -89,6 +91,7 @@ module control_unit
                     imm_src = IMM_S;
                     alu_src = ALU_B_SEL_IMM;
                     mem_write = 1'b1;
+                    store_op = STORE_BYTE;
                 end
             end
 

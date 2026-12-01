@@ -44,7 +44,8 @@ module memory_stage
             LOAD_BYTEU: load_data_o = {24'b0,         raw[7:0]};   //lbu: fill with 0s
             LOAD_HALF:  load_data_o = {{16{raw[15]}}, raw[15:0]};  //lh
             LOAD_HALFU: load_data_o = {16'b0,         raw[15:0]};  //lhu
-            default:    load_data_o = raw;                         //lw
+            LOAD_WORD: load_data_o = raw;                          //lw
+            default:   load_data_o = '0;
 
         endcase
     end

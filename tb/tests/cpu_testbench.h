@@ -45,7 +45,11 @@ public:
         top_->rst = 1;
         top_->trigger = 0;
         runSimulation(10);  // Process reset
+        top_->clk = 0;
+        top_->eval();
+
         top_->rst = 0;
+        top_->eval();
     }
 
     // Runs the simulation for a clock cycle, evaluates the DUT, dumps waveform.

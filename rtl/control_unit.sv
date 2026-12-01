@@ -11,9 +11,10 @@ module control_unit
     output alu_a_sel_t alu_src_a,
     output alu_b_sel_t alu_src,
     output load_op_t load_ext,
-    output branch_op_t branch_op
-    output store_op_t store_op,
+    output branch_op_t branch_op,
+    output store_op_t store_op
 );
+
     always_comb begin
         // Default control signals
         imm_src = IMM_NONE;

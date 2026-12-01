@@ -1,4 +1,3 @@
-
 module top
     import riscv_pkg::*;
     import core_pkg::*;

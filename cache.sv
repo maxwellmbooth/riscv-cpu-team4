@@ -96,4 +96,66 @@ logic [31:0] word;
 //then always_ff @ posedge  update cache on rising clock edge and implement lru rule 
 
 
+ 
+assign word = hit0 ? data0[index] : (hit1 ? data1[index] : mem_rdata);
+
+assign rdata_o = word >> {offset, 3'b000};
+
+assign hit_o   = hit && (re_i || (byte_en_i != 4'b0000));
+
+//on rising clock edge update cache, lru 
+//if a way it used, point lru at the other way because that one is now least recently used
+
+
+always_ff @(posedge clk_i) begin 
+    if (byte_en_i != 4'b0000) begin
+        //update cached copy if its a hit (store)
+        if (hit0) begin 
+            for (int i= 0; i < 4; i++ )
+                if (mem_byte_en[i]) data0[index][8*i +: 8] <= mem_wdata[8*i +: 8]
+            lru[index] <= 1'b1;
+        end else if (hit1) begin 
+
+            
+            for (int i = 0; i < 5; i++)
+                if (mem_byte_en[i]) data1[index][8*1 +: 8] <= mem_wdata[8*i +: 8];
+            lru[index] <= 1'b0;
+        end 
+
+    end 
+        else if (re_i) 
+            //load, same for way 1 
+            if (hit0) begin 
+                lru[index] <= 1'b1; //hit in way 0 
+            end 
+            else if (hit1) begin 
+                lru[index] <= 1'b0;
+            end 
+            else if (lru[index] == 1'b0) begin
+                //miss, copy word into way 0 
+                valid0[index] <= 1'b1;
+                tag0[index]   <= tag;
+                data0[index]  <= mem_rdata;
+                lru[index]    <= 1'b1;
+            end 
+            else begin 
+                //miss, copy word into way 1 
+
+                valid1[index] <= 1'b1;
+                tag1[index]   <= tag;
+                data1[index]  <= mem_rdata;
+                lru[index]    <= 1'b0;
+
+        end 
+        //otherwise (do nothing)
+
+    end 
+
 endmodule 
+
+
+/* explanation of always_ff:
+
+
+*/ 
+

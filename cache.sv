@@ -2,8 +2,9 @@ module cache# (parameter int ADDR_WIDTH = 17)(
     input logic     clk_i,
     input logic [ADDR_WIDTH - 1:0]     addr_i,
     input logic [3:0]    byte_en_i, //which bytes to write 
-    input logic [31:0]  wdata_i,       
-    output logic [31:0]  rdata_o
+    input logic [31:0]  wdata_i, 
+    input logic     re_i,        
+    output logic [31:0]  rdata_o,
     output logic        hit_o //returns 1 if this access was a hit 
     //4 bytes from addr
 );
@@ -16,9 +17,9 @@ localparam int OFFSET_BITS = 2;
 localparam int TAG_BITS = ADDR_WIDTH - INDEX_BITS - OFFSET_BITS; //tag bits is just whats left over from the addr
 
 //split address 
-logic[TAG_BITS - 1:0] = tag;
+logic[TAG_BITS - 1:0] tag;
 logic[INDEX_BITS - 1:0] index;
-logic[OFFSET_BITS - 1:0] = offset;
+logic[OFFSET_BITS - 1:0] offset;
 
 
 assign tag    = addr_i[ADDR_WIDTH-1:INDEX_BITS+OFFSET_BITS];
@@ -112,18 +113,18 @@ always_ff @(posedge clk_i) begin
         //update cached copy if its a hit (store)
         if (hit0) begin 
             for (int i= 0; i < 4; i++ )
-                if (mem_byte_en[i]) data0[index][8*i +: 8] <= mem_wdata[8*i +: 8]
+                if (mem_byte_en[i]) data0[index][8*i +: 8] <= mem_wdata[8*i +: 8];
             lru[index] <= 1'b1;
         end else if (hit1) begin 
 
             
-            for (int i = 0; i < 5; i++)
-                if (mem_byte_en[i]) data1[index][8*1 +: 8] <= mem_wdata[8*i +: 8];
+            for (int i = 0; i < 4; i++)
+                if (mem_byte_en[i]) data1[index][8*i +: 8] <= mem_wdata[8*i +: 8];
             lru[index] <= 1'b0;
         end 
 
     end 
-        else if (re_i) 
+        else if (re_i) begin 
             //load, same for way 1 
             if (hit0) begin 
                 lru[index] <= 1'b1; //hit in way 0 
@@ -151,10 +152,23 @@ always_ff @(posedge clk_i) begin
 
     end 
 
+end 
+
 endmodule 
 
 
 /* explanation of always_ff:
+
+
+changes whats stored in cache and accoutns for 3 cases 
+
+- if we store,
+
+hit in way 0: update the stored word in way 0
+hit in way 1: update way 1
+miss: neither if is true, so nothing happens. a store doesn't add new words to the cache (no-write-allocate)
+then 8*b + 8 takes the next 8 bits, spatial locaility
+
 
 
 */ 

@@ -49,17 +49,17 @@ module top
         (pc_next[1:0] == 2'b00);
 
     program_counter program_counter_inst (
-        .clk(clk),
-        .rst(rst),
-        .pc_next(pc_next),
-        .pc_next_valid(pc_next_valid),
-        .pc(pc),
-        .pc_valid(instr_valid)
+        .clk_i(clk),
+        .rst_i(rst),
+        .pc_next_i(pc_next),
+        .pc_next_valid_i(pc_next_valid),
+        .pc_o(pc),
+        .pc_valid_o(instr_valid)
     );
 
     instr_mem instr_mem_inst (
-        .pc(pc),
-        .instr(instruction)
+        .pc_i(pc),
+        .instr_o(instruction)
     );
 
 

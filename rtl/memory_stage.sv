@@ -2,6 +2,7 @@ module memory_stage
 
     import riscv_pkg::*;//import package
 ( 
+    input logic mem_re_i, //1 ins load
     input logic    clk_i, 
     /* verilator lint_off UNUSED */
     input logic [XLEN -1:0] addr_i,
@@ -30,12 +31,16 @@ module memory_stage
     end
     end 
 
-    data_memory dmem (
+    cache dmem (
         .clk_i    (clk_i),
         .addr_i   (addr_i[16:0]),
         .byte_en_i(byte_en),
         .wdata_i  (store_data_i),
-        .rdata_o  (raw)
+        .re_i(raw),
+        .rdata_o  (raw),
+        /* verilator lint_off PINCONNECTEMPTY */
+        .hit_o    ()
+        /* verilator lint_on PINCONNECTEMPTY */
     );
 
     always_comb begin

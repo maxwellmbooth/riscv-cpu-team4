@@ -12,7 +12,7 @@ module program_counter
 
 always_ff @(posedge clk_i, posedge rst_i) begin
     
-    if (rst) begin
+    if (rst_i) begin
         pc_o <= IMEM_BASE_ADDR;
         pc_valid_o <= 1'b1;
     end

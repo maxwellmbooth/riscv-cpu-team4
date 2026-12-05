@@ -1,6 +1,7 @@
 # Sigasi
 .sigasi/generated
 
+obj_*/
 obj_dir/
 *.vcd
 

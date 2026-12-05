@@ -1,4 +1,7 @@
 # riscv-cpu-team4
+## Project Information
+### Sigasi
+- This project uses Sigasi (a VS Code extension with a free community editions)
 ## Execute
 ### ALU
 - Full RV32I compliant ALU with signed and unsigned operations

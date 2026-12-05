@@ -9,7 +9,8 @@ cd $SCRIPT_DIR
 bash assemble.sh reference/pdf.s
 
 verilator   -Wall --trace \
-            -cc ../rtl/rv32i_pkg.sv \
+            -cc ../rtl/riscv_pkg.sv \
+                ../rtl/core_pkg.sv \
                 ../rtl/fetch.sv \
                 ../rtl/program_counter.sv \
                 ../rtl/instr_mem.sv \

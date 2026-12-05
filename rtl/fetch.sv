@@ -1,5 +1,6 @@
 module fetch 
-    import rv32i_pkg::*;
+    import core_pkg::*;
+    import riscv_pkg::*;
 (
     input   logic                       clk_i,
     input   logic                       rst_i,

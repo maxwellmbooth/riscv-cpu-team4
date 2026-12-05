@@ -18,7 +18,8 @@ package riscv_pkg;
         OP_BRANCH = 7'b1100011,
         OP_JALR = 7'b1100111,
         OP_JAL = 7'b1101111,
-        OP_SYSTEM = 7'b1110011
+        OP_SYSTEM = 7'b1110011,
+        OP_AMO = 7'b0101111
     } opcode_t;
     
     // Instruction types
@@ -46,6 +47,22 @@ package riscv_pkg;
         ALU_XOR,
         ALU_AND
     } alu_op_t;
+
+    // Atomic ALU operations
+    typedef enum logic[3:0] {
+        AMO_INVALID,
+        LR_W,
+        SC_W,
+        AMO_SWAP_W,
+        AMO_ADD_W,
+        AMO_XOR_W,
+        AMO_AND_W,
+        AMO_OR_W,
+        AMO_MIN_W,
+        AMO_MAX_W,
+        AMO_MINU_W,
+        AMO_MAXU_W
+    } amo_alu_op_t;
     
     // Branch operations
     typedef enum logic[3:0] {

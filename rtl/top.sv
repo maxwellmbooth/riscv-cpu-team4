@@ -18,12 +18,13 @@ module top
     alu_a_sel_t alu_a_sel;
     alu_b_sel_t alu_b_sel;
     alu_op_t alu_op;
+    amo_alu_op_t amo_alu_op;
     branch_op_t branch_op;
     imm_src_t imm_src;
     rd_sel_t rd_sel;
     load_op_t load_op;
     store_op_t store_op;
-    logic reg_write, mem_write;
+    logic reg_write, mem_write, amo_instr;
 
     // Register file signals
     logic [4:0] rs1_addr, rs2_addr, rd_addr;
@@ -34,9 +35,12 @@ module top
     logic [XLEN-1:0] imm;
     logic [XLEN-1:0] alu_a, alu_b, alu_res;
     logic alu_eq, alu_lt, alu_ltu;
+    logic [XLEN-1:0] mem_addr;
 
     // Memory signals
     logic [XLEN-1:0] load_data;
+    logic [XLEN-1:0] store_data;
+    logic [XLEN-1:0] amo_alu_res;
 
 
     // Fetch
@@ -65,23 +69,25 @@ module top
 
     // Decode
     control_unit control_unit_inst (
-        .ins_input(instruction),
-        .imm_src(imm_src),
-        .alu_control(alu_op),
-        .reg_write(reg_write),
-        .mem_write(mem_write),
-        .result_src(rd_sel),
-        .alu_src_a(alu_a_sel),
-        .alu_src(alu_b_sel),
-        .load_ext(load_op),
-        .branch_op(branch_op),
-        .store_op(store_op)
+        .ins_input_i(instruction),
+        .imm_src_o(imm_src),
+        .alu_control_o(alu_op),
+        .amo_alu_control_o(amo_alu_op),
+        .reg_write_o(reg_write),
+        .mem_write_o(mem_write),
+        .result_src_o(rd_sel),
+        .alu_src_a_o(alu_a_sel),
+        .alu_src_b_o(alu_b_sel),
+        .load_ext_o(load_op),
+        .branch_op_o(branch_op),
+        .store_op_o(store_op),
+        .amo_instr_o(amo_instr)
     );
 
     imm_extend imm_extend_inst (
-        .imm_src(imm_src),
-        .imm_input(instruction[31:7]),
-        .imm_ext(imm)
+        .imm_src_i(imm_src),
+        .imm_input_i(instruction[31:7]),
+        .imm_ext_o(imm)
     );
 
 
@@ -109,6 +115,7 @@ module top
     // Execute
     assign alu_a = (alu_a_sel == ALU_A_SEL_PC) ? pc : rs1_data;
     assign alu_b = (alu_b_sel == ALU_B_SEL_IMM) ? imm : rs2_data;
+    assign mem_addr = amo_instr ? rs1_data : alu_res;
 
     alu alu_inst (
         .a_i(alu_a),
@@ -133,14 +140,23 @@ module top
 
 
     // Memory
+    assign store_data = amo_instr ? amo_alu_res : rs2_data;
+
     memory_stage memory_stage_inst (
         .clk_i(clk),
-        .addr_i(alu_res),
-        .store_data_i(rs2_data),
+        .addr_i(mem_addr),
+        .store_data_i(store_data),
         .mem_we_i(mem_write && instr_valid && !rst),
         .store_op_i(store_op),
         .load_op_i(load_op),
         .load_data_o(load_data)
+    );
+
+    amo_alu amo_alu_inst (
+        .a_i(load_data),
+        .b_i(rs2_data),
+        .op_i(amo_alu_op),
+        .res_o(amo_alu_res)
     );
 
 

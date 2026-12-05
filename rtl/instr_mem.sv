@@ -8,7 +8,7 @@ module instr_mem
 
 localparam int IMEM_INDEX_WIDTH = $clog2(IMEM_SIZE);
 logic [IMEM_INDEX_WIDTH-1:0] pc_byte;
-logic [7:0] imem_array [IMEM_SIZE-1:0];
+logic [7:0] imem_array [0: IMEM_SIZE-1];
 
 initial 
     //populate instruction memory with the

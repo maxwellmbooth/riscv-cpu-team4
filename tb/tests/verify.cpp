@@ -46,6 +46,46 @@ TEST_F(CpuTestbench, TestPdf)
     EXPECT_EQ(top_->a0, 15363);
 }
 
+TEST_F(CpuTestbench, TestCacheEvict)
+{
+    setupTest("6_cache_evict");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 77);
+}
+
+TEST_F(CpuTestbench, TestCacheStoreHit)
+{
+    setupTest("7_cache_store_hit");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 90);
+}
+
+TEST_F(CpuTestbench, TestCacheByteLanes)
+{
+    setupTest("8_cache_byte_lanes");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 0x04030201);
+}
+
+TEST_F(CpuTestbench, TestCacheLoop)
+{
+    setupTest("9_cache_loop");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 2450);
+}
+
+TEST_F(CpuTestbench, TestOr)
+{
+    setupTest("10_or");
+    initSimulation();
+    runSimulation(CYCLES);
+    EXPECT_EQ(top_->a0, 513);
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

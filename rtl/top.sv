@@ -138,6 +138,7 @@ module top
         .addr_i(alu_res),
         .store_data_i(rs2_data),
         .mem_we_i(mem_write && instr_valid && !rst),
+        .mem_re_i((rd_sel == RD_SEL_MEM) && instr_valid && !rst), 
         .store_op_i(store_op),
         .load_op_i(load_op),
         .load_data_o(load_data)
